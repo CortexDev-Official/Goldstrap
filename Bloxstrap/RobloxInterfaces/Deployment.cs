@@ -60,7 +60,7 @@ namespace Bloxstrap.RobloxInterfaces
         public static bool IsDefaultChannel => Channel.Equals(DefaultChannel, StringComparison.OrdinalIgnoreCase) || Channel.Equals("live", StringComparison.OrdinalIgnoreCase);
         public static bool IsDefaultRobloxDomain => RobloxDomain.Equals(DefaultRobloxDomain, StringComparison.OrdinalIgnoreCase);
 
-        public static string BaseUrl { get; private set; } = null!;
+        public static string CdnUrl { get; private set; } = null!;
 
         public static readonly List<HttpStatusCode?> BadChannelCodes = new()
         {
@@ -70,17 +70,6 @@ namespace Bloxstrap.RobloxInterfaces
         };
 
         private static readonly Dictionary<string, ClientVersion> ClientVersionCache = new();
-
-        
-        
-        private static readonly Dictionary<string, int> BaseUrls = new()
-        {
-            { "https://setup.rbxcdn.com", 0 },
-            { "https://setup-aws.rbxcdn.com", 2 },
-            { "https://setup-ak.rbxcdn.com", 2 },
-            { "https://roblox-setup.cachefly.net", 2 },
-            { "https://s3.amazonaws.com/setup.roblox.com", 4 }
-        };
 
         private static async Task<string?> TestConnection(string url, int priority, CancellationToken token)
         {
@@ -129,11 +118,11 @@ namespace Bloxstrap.RobloxInterfaces
             var tokenSource = new CancellationTokenSource();
 
             var exceptions = new List<Exception>();
-            var tasks = (from entry in BaseUrls select TestConnection(entry.Key, entry.Value, tokenSource.Token)).ToList();
+            var tasks = (from entry in App.Distribution.CdnUrls select TestConnection(entry.Key, entry.Value, tokenSource.Token)).ToList();
 
             App.Logger.WriteLine(LOG_IDENT, "Testing connectivity...");
 
-            while (tasks.Any() && String.IsNullOrEmpty(BaseUrl))
+            while (tasks.Any() && String.IsNullOrEmpty(CdnUrl))
             {
                 var finishedTask = await Task.WhenAny(tasks);
 
@@ -142,13 +131,13 @@ namespace Bloxstrap.RobloxInterfaces
                 if (finishedTask.IsFaulted)
                     exceptions.Add(finishedTask.Exception!.InnerException!);
                 else if (!finishedTask.IsCanceled)
-                    BaseUrl = finishedTask.Result;
+                    CdnUrl = finishedTask.Result;
             }
 
             
             tokenSource.Cancel();
 
-            if (string.IsNullOrEmpty(BaseUrl))
+            if (string.IsNullOrEmpty(CdnUrl))
             {
                 if (exceptions.Any())
                     return exceptions[0];
@@ -157,15 +146,17 @@ namespace Bloxstrap.RobloxInterfaces
                 return new TaskCanceledException("All connection attempts timed out.");
             }
 
-            App.Logger.WriteLine(LOG_IDENT, $"Got {BaseUrl} as the optimal base URL");
+            App.Logger.WriteLine(LOG_IDENT, $"Got {CdnUrl} as the optimal base URL");
 
             return null;
         }
 
         public static string GetLocation(string resource)
         {
-            string location = BaseUrl;
-
+            string location = CdnUrl;
+            
+            
+            
             if (!IsDefaultChannel)
                 location += "/channel/common";
 
@@ -226,7 +217,7 @@ namespace Bloxstrap.RobloxInterfaces
             const string header = "last-modified";
 
             
-            if (string.IsNullOrEmpty(BaseUrl))
+            if (string.IsNullOrEmpty(CdnUrl))
                 await InitializeConnectivity();
 
             try
@@ -265,8 +256,14 @@ namespace Bloxstrap.RobloxInterfaces
 
             string cacheKey = $"{channel}-{BinaryType}";
 
+            string path = $"v2/client-version/{BinaryType}";
+
+            if (!isDefaultChannel)
+                path += $"/channel/{channel}";
+
             HttpRequestMessage request = new() 
             {
+                RequestUri = UrlBuilder.BuildApiUrl("clientsettingscdn", path),
                 Method = HttpMethod.Get
             };
             
@@ -285,14 +282,8 @@ namespace Bloxstrap.RobloxInterfaces
             }
             else
             {
-                string path = $"v2/client-version/{BinaryType}";
-
-                if (!isDefaultChannel)
-                    path += $"/channel/{channel}";
-
                 try
                 {
-                    request.RequestUri = UrlBuilder.BuildApiUrl("clientsettingscdn", path);
                     clientVersion = await Http.SendJson<ClientVersion>(request);
                 }
                 catch (HttpRequestException httpEx) 
@@ -302,21 +293,15 @@ namespace Bloxstrap.RobloxInterfaces
                 }
                 catch (Exception ex)
                 {
-                    App.Logger.WriteLine(LOG_IDENT, "Failed to contact clientsettingscdn! Retrying...");
+                    App.Logger.WriteLine(LOG_IDENT, "Failed to contact clientsettingscdn! Falling back to clientsettings...");
                     App.Logger.WriteException(LOG_IDENT, ex);
 
                     try
                     {
-                        HttpRequestMessage fallbackRequest = new()
-                        {
-                            Method = HttpMethod.Get,
-                            RequestUri = UrlBuilder.BuildApiUrl("clientsettingscdn", path)
-                        };
+                        request = await Http.CloneHttpRequestMessageAsync(request);
+                        request.RequestUri = UrlBuilder.BuildApiUrl("clientsettings", path);
 
-                        if (!string.IsNullOrEmpty(ChannelToken))
-                            fallbackRequest.Headers.Add("Roblox-Channel-Token", ChannelToken);
-
-                        clientVersion = await Http.SendJson<ClientVersion>(fallbackRequest);
+                        clientVersion = await Http.SendJson<ClientVersion>(request);
                     }
                     catch (HttpRequestException httpEx)
                     when (!isDefaultChannel && BadChannelCodes.Contains(httpEx.StatusCode))

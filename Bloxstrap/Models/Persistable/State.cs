@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 
 namespace Bloxstrap.Models.Persistable
 {
@@ -39,3 +39,4 @@ namespace Bloxstrap.Models.Persistable
         #endregion
     }
 }
+

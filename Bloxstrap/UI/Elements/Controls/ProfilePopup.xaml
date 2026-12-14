@@ -18,7 +18,7 @@
             MinWidth="320"
             MaxWidth="360"
             CornerRadius="{DynamicResource ControlCornerRadius}"
-            Background="{DynamicResource ProfilePopupBackgroundBrush}"
+            Background="{ui:ThemeResource SolidBackgroundFillColorSecondaryBrush}"
             BorderBrush="{DynamicResource CardBorderBrush}"
             BorderThickness="1">
         <Border.Effect>
@@ -26,15 +26,6 @@
         </Border.Effect>
 
         <Grid>
-            <Border x:Name="BackdropLayer"
-                    CornerRadius="{DynamicResource ControlCornerRadius}"
-                    Opacity="0.65"
-                    IsHitTestVisible="False">
-                <Border.Background>
-                    <ImageBrush x:Name="BackdropBrush" Stretch="Fill" />
-                </Border.Background>
-            </Border>
-
             <StackPanel Margin="16">
             <Grid Margin="0,0,0,8">
                 <Grid.ColumnDefinitions>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -22,7 +22,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
     {
         public LanguageSelectorDialog()
         {
-            var viewModel = new LanguageSelectorViewModel();
+            var viewModel = new RegionalSettingsViewModel();
 
             DataContext = viewModel;
             InitializeComponent();

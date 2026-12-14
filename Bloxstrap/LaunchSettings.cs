@@ -44,10 +44,14 @@ namespace Bloxstrap
 
         public LaunchFlag LaunchSoundFlag { get; } = new("launchsound");
 
+        public LaunchFlag DiscordJoinFlag { get; } = new("discordjoin");
+
+        public LaunchFlag DiagnosticTestFlag { get; } = new("diagtest");
+
 #if DEBUG
         public bool BypassUpdateCheck => true;
 #else
-        public bool BypassUpdateCheck => UninstallFlag.Active || WatcherFlag.Active;
+        public bool BypassUpdateCheck => UninstallFlag.Active || WatcherFlag.Active || DiscordJoinFlag.Active || DiagnosticTestFlag.Active;
 #endif
 
         public LaunchMode RobloxLaunchMode { get; set; } = LaunchMode.None;

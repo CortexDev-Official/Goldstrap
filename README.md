@@ -1,7 +1,7 @@
 > [!CAUTION]
-> The only official place to download Goldstrap is this GitHub repository And https://goldstrap.app .
-> Any other websites offering downloads or claiming to be us are not controlled
-> by us, do not download from them.
+> The only official places to download Goldstrap are this GitHub repository and
+> [goldstrap.app](https://goldstrap.app). Any other websites offering downloads
+> or claiming to be us are not controlled by us, do not download from them.
 
 <div align="center">
 
@@ -11,7 +11,7 @@
 </div>
 
 Goldstrap is a custom bootstrapper for Roblox based on
-[Bloxstrap][bloxstrap] (pronounced blox-strap), forked from
+[Corestrap][corestrap] (formerly Bloxstrap, pronounced blox-strap), forked from
 [Fishstrap][fishstrap]. It provides additional features
 to enhance your experience.
 
@@ -51,18 +51,18 @@ If you found any bugs, please [open an issue here][repo-new-issue]
 
 Goldstrap is a .NET 6 WPF application. Full dependency list: [`Bloxstrap/Goldstrap.csproj`](Bloxstrap/Goldstrap.csproj).
 
-- [Wpf.Ui](https://github.com/lepoco/wpfui) — Fluent controls and window chrome (submodule `wpfui`)
-- CommunityToolkit.Mvvm — ViewModels and commands
-- XamlAnimatedGif — animated GIFs (loading, profile)
-- NAudio — launch sound playback
-- AvalonEdit — FastFlag / settings editor
-- DiscordRichPresence — Discord rich presence
-- Markdig — Markdown rendering in the UI
-- SharpZipLib — Roblox package extraction
-- TagLibSharp — audio metadata
-- SharpVectors.Wpf — SVG rendering
-- securifybv.ShellLink — shortcut creation
-- Microsoft.Windows.CsWin32 — Win32 P/Invoke generation
+- [Wpf.Ui](https://github.com/lepoco/wpfui): Fluent controls and window chrome (submodule `wpfui`)
+- CommunityToolkit.Mvvm: ViewModels and commands
+- XamlAnimatedGif: animated GIFs (loading, profile)
+- NAudio: launch sound playback
+- AvalonEdit: FastFlag / settings editor
+- DiscordRichPresence: Discord rich presence
+- Markdig: Markdown rendering in the UI
+- SharpZipLib: Roblox package extraction
+- TagLibSharp: audio metadata
+- SharpVectors.Wpf: SVG rendering
+- securifybv.ShellLink: shortcut creation
+- Microsoft.Windows.CsWin32: Win32 P/Invoke generation
 
 ## Architecture
 
@@ -97,13 +97,12 @@ Requirements: Windows 10+, the .NET 6 SDK, and the .NET 6 Desktop Runtime to run
 
 ## Differences from Fishstrap
 
-Goldstrap is forked from [Fishstrap](https://github.com/returnrqt/fishstrap) and adds:
+Goldstrap is forked from [Fishstrap](https://github.com/fishstrap/fishstrap) and adds:
 
 - A local **user profile** (avatar, username, badge, font, daily streak)
 - A reworked **Launch Sound** (MP3/WAV, volume, preview)
 - **Roblox app settings** (background app + app theme)
 - Restored Fishstrap's standard Save notification, refreshed gold theming, and a passing security/bug audit
-- And more...
 
 [banner-light]: https://github.com/CortexDev-Official/Goldstrap/raw/main/Images/Goldstrap-Gold.png#gh-light-mode-only
 [banner-dark]:  https://github.com/CortexDev-Official/Goldstrap/raw/main/Images/Goldstrap-Gold.png#gh-dark-mode-only
@@ -123,8 +122,8 @@ Goldstrap is forked from [Fishstrap](https://github.com/returnrqt/fishstrap) and
 
 [discord-invite]: https://discord.gg/SRs5zb9BJd
 
-[bloxstrap]: https://bloxstraplabs.com
-[fishstrap]: https://github.com/returnrqt/fishstrap
+[corestrap]: https://corestrap.app
+[fishstrap]: https://github.com/fishstrap/fishstrap
 [appleblox]: https://github.com/AppleBlox/appleblox
 [sober]:     https://sober.vinegarhq.org
 [rovalra]:   https://www.rovalra.com

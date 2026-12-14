@@ -2,7 +2,7 @@
 {
     static class Paths
     {
-        
+        // note that these are directories that aren't tethered to the basedirectory
         
         public static string Temp => Path.Combine(Path.GetTempPath(), App.ProjectName);
         public static string UserProfile => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -22,17 +22,21 @@
         public static string SavedFlagProfiles { get; private set; } = "";
         public static string Logs { get; private set; } = "";
         public static string Integrations { get; private set; } = "";
+        public static string GameIcons { get; private set; } = "";
         public static string Versions { get; private set; } = "";
         public static string Modifications { get; private set; } = "";
-        public static string Roblox { get; private set; } = "";
         public static string CustomThemes { get; private set; } = "";
 
         
-        public static string RobloxLogs { get; private set; } = "";
-        public static string RobloxCache { get; private set; } = "";
+        public static string RobloxCache => Path.Combine(Roblox, "rbx-storage");
         public static string RobloxStudioCache { get; private set; } = "";
 
         public static string Application { get; private set; } = "";
+
+        
+        public static string Roblox => App.Distribution.RobloxPlayerData.AppDataDirectory;
+        public static string RobloxStudio => App.Distribution.RobloxStudioData.AppDataDirectory;
+        public static string RobloxLogs => Path.Combine(Roblox, "logs");
 
         public static string CustomFont => Path.Combine(Modifications, "content\\fonts\\CustomFont.ttf");
 
@@ -44,13 +48,11 @@
             Downloads = Path.Combine(Base, "Downloads");
             Logs = Path.Combine(Base, "Logs");
             Integrations = Path.Combine(Base, "Integrations");
+            GameIcons = Path.Combine(Base, "GameIcons");
             Versions = Path.Combine(Base, "Versions");
             Modifications = Path.Combine(Base, "Modifications");
             CustomThemes = Path.Combine(Base, "CustomThemes");
-            Roblox = Path.Combine(LocalAppData, "Roblox"); 
 
-            RobloxLogs = Path.Combine(Roblox, "logs");
-            RobloxCache = Path.Combine(Roblox, "rbx-storage");
             
             RobloxStudioCache = Path.Combine(Path.GetTempPath(), "Roblox");
 

@@ -1,9 +1,10 @@
-﻿using System.Windows;
+using System.Windows;
 
 using Windows.Win32;
 using Windows.Win32.Foundation;
 
 using Bloxstrap.UI.Elements.Dialogs;
+using Bloxstrap.Diagnostics;
 using Bloxstrap.Integrations;
 
 namespace Bloxstrap
@@ -44,7 +45,13 @@ namespace Bloxstrap
 
             
 
-            if (App.LaunchSettings.UninstallFlag.Active)
+            if (App.LaunchSettings.DiagnosticTestFlag.Active)
+            {
+                DiagnosticTestRunner.Run(App.LaunchSettings.DiagnosticTestFlag.Data);
+                App.Terminate();
+                return;
+            }
+            else if (App.LaunchSettings.UninstallFlag.Active)
             {
                 App.Logger.WriteLine(LOG_IDENT, "Opening uninstaller");
                 LaunchUninstaller();
@@ -63,6 +70,11 @@ namespace Bloxstrap
             {
                 App.Logger.WriteLine(LOG_IDENT, "Opening background updater");
                 LaunchBackgroundUpdater();
+            }
+            else if (App.LaunchSettings.DiscordJoinFlag.Active)
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Joining from Discord");
+                LaunchDiscordJoin();
             }
             else if (App.LaunchSettings.RobloxLaunchMode != LaunchMode.None)
             {
@@ -328,9 +340,27 @@ namespace Bloxstrap
                         App.FinalizeExceptionHandling(t.Exception);
                 }
 
-                
                 if (watcher.Started && App.Settings.Prop.CleanerOptions != CleanerOptions.Never)
                     Cleaner.DoCleaning();
+
+                App.Terminate();
+            });
+        }
+
+        public static void LaunchDiscordJoin()
+        {
+            const string LOG_IDENT = "LaunchHandler::LaunchDiscordJoin";
+
+            Task.Run(DiscordInvites.WaitForJoinSecret).ContinueWith(t =>
+            {
+                if (t.IsFaulted && t.Exception is not null)
+                    App.Logger.WriteException(LOG_IDENT, t.Exception);
+
+                if (!t.IsCompletedSuccessfully || t.Result is null || !DiscordInvites.Join(t.Result))
+                {
+                    App.Logger.WriteLine(LOG_IDENT, "No invite to join, opening Roblox");
+                    Process.Start(Paths.Process, "-player");
+                }
 
                 App.Terminate();
             });

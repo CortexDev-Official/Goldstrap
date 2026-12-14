@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
@@ -861,7 +861,7 @@ Some text might not be translated to preferred language.</value>
   <data name="Installer.Welcome.MainText" xml:space="preserve">
     <value>Thank you for downloading Goldstrap. 
 
-The only official source to download Goldstrap from is {0} so please verify that you got it from an official source.
+The only official websites to download Goldstrap from are {0} and {1}, so please verify that you got it from an official source.
 
 This installation process will be quick and simple, and you will be able to configure any of Goldstrap's settings after installation.</value>
     <comment>{0} and {1} are URLs</comment>
@@ -1946,4 +1946,219 @@ Please don't change this setting unless you know what you're doing.</value>
   <data name="Profile.Streak.Format" xml:space="preserve">
     <value>{0} day streak</value>
   </data>
+  <data name="Dialog.DiscordInvites.JoinRequest" xml:space="preserve">
+    <value>{0} wants to join your game.</value>
+  </data>
+  <data name="Dialog.DistributorSelector.Header" xml:space="preserve">
+    <value>Choose Roblox version</value>
+  </data>
+  <data name="Dialog.DistributorSelector.Subtext" xml:space="preserve">
+    <value>Choose which client distribution Goldstrap should use.</value>
+  </data>
+  <data name="Dialog.DistributorSelector.VNGWarning" xml:space="preserve">
+    <value>Using VNG distribution outside Vietnam is not recommended.
+Agreeing VNGGames terms could cause irreversible changes to your Roblox account.
+
+Press cancel to go back.</value>
+  </data>
+  <data name="Menu.Channel.ClientDistribution.Title" xml:space="preserve">
+    <value>Roblox version</value>
+  </data>
+  <data name="Menu.Channel.ClientDistribution.Description" xml:space="preserve">
+    <value>Choose the client deployment Goldstrap should use. Please note, you may not be able to revert your account status after agreeing to the terms shown by Roblox.</value>
+  </data>
+  <data name="Menu.Integrations.DiscordInvites.Title" xml:space="preserve">
+    <value>Allow Discord invites</value>
+  </data>
+  <data name="Menu.Integrations.DiscordInvites.Description" xml:space="preserve">
+    <value>Lets friends join you through Discord. Works in public servers and private servers you joined from the website.</value>
+  </data>
+  <data name="Menu.Shortcuts.Game.Title" xml:space="preserve">
+    <value>Game shortcuts</value>
+  </data>
+  <data name="Menu.Shortcuts.Game.Description" xml:space="preserve">
+    <value>Paste a Roblox game link to add a shortcut for it to your desktop.</value>
+  </data>
+  <data name="Menu.Shortcuts.Game.Create" xml:space="preserve">
+    <value>Create shortcut</value>
+  </data>
+  <data name="Menu.Shortcuts.Game.Created" xml:space="preserve">
+    <value>Added {0} to your desktop.</value>
+  </data>
+  <data name="Menu.Shortcuts.Game.InvalidLink" xml:space="preserve">
+    <value>That isn't a Roblox game link.</value>
+  </data>
+  <data name="Menu.Shortcuts.Game.NotFound" xml:space="preserve">
+    <value>Couldn't find that game.</value>
+  </data>
+  <data name="Menu.Shortcuts.Game.Failed" xml:space="preserve">
+    <value>Couldn't create the shortcut.</value>
+  </data>  <data name="Menu.Diagnostics.Title" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Diagnostics.Warning" xml:space="preserve">
+    <value>Tests may open Roblox a few times. Goldstrap never joins a game or touches your account.</value>
+  </data>
+  <data name="Diagnostics.Busy" xml:space="preserve">
+    <value>Working...</value>
+  </data>
+  <data name="Diagnostics.None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Diagnostics.Section.Explainer" xml:space="preserve">
+    <value>Crash Explainer</value>
+  </data>
+  <data name="Diagnostics.Section.CulpritFinder" xml:space="preserve">
+    <value>Culprit Finder</value>
+  </data>
+  <data name="Diagnostics.Section.AutoFix" xml:space="preserve">
+    <value>Auto Fix</value>
+  </data>
+  <data name="Diagnostics.Section.Backups" xml:space="preserve">
+    <value>Backups</value>
+  </data>
+  <data name="Diagnostics.Explainer.Analyze" xml:space="preserve">
+    <value>Analyze latest logs</value>
+  </data>
+  <data name="Diagnostics.Explainer.NoLogs" xml:space="preserve">
+    <value>No Roblox or Goldstrap logs were found.</value>
+  </data>
+  <data name="Diagnostics.Explainer.Known" xml:space="preserve">
+    <value>Matched a known problem.</value>
+  </data>
+  <data name="Diagnostics.Explainer.Unknown" xml:space="preserve">
+    <value>No known explanation for this log.</value>
+  </data>
+  <data name="Diagnostics.Explainer.Causes" xml:space="preserve">
+    <value>Possible causes</value>
+  </data>
+  <data name="Diagnostics.Explainer.Suggestions" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="Diagnostics.Explainer.Evidence" xml:space="preserve">
+    <value>Log excerpt</value>
+  </data>
+  <data name="Diagnostics.Explainer.Source" xml:space="preserve">
+    <value>Log source</value>
+  </data>
+  <data name="Diagnostics.Culprit.Intro" xml:space="preserve">
+    <value>Finds which FastFlag or mod breaks Roblox. It opens Roblox without joining a game.</value>
+  </data>
+  <data name="Diagnostics.Culprit.Start" xml:space="preserve">
+    <value>Start diagnosis</value>
+  </data>
+  <data name="Diagnostics.Culprit.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Diagnostics.Culprit.SuspectsFormat" xml:space="preserve">
+    <value>{0} FastFlag(s) and {1} mod file(s) are enabled.</value>
+  </data>
+  <data name="Diagnostics.Culprit.NothingToTest" xml:space="preserve">
+    <value>No FastFlags or mod files are enabled, so there is nothing to test.</value>
+  </data>
+  <data name="Diagnostics.Culprit.RobloxRunning" xml:space="preserve">
+    <value>Close Roblox before running diagnosis. Goldstrap will not test while Roblox is open.</value>
+  </data>
+  <data name="Diagnostics.Culprit.Confirm" xml:space="preserve">
+    <value>This may open Roblox a few times. Goldstrap will not join any game or touch your Roblox account. A backup will be saved first. Continue?</value>
+  </data>
+  <data name="Diagnostics.Culprit.Confirmed" xml:space="preserve">
+    <value>Confirmed cause</value>
+  </data>
+  <data name="Diagnostics.Culprit.Suspects" xml:space="preserve">
+    <value>Possible suspects</value>
+  </data>
+  <data name="Diagnostics.Culprit.RuledOut" xml:space="preserve">
+    <value>Ruled out</value>
+  </data>
+  <data name="Diagnostics.Fix.Apply" xml:space="preserve">
+    <value>Apply fix</value>
+  </data>
+  <data name="Diagnostics.Fix.Undo" xml:space="preserve">
+    <value>Undo last fix</value>
+  </data>
+  <data name="Diagnostics.Fix.History" xml:space="preserve">
+    <value>Fix history</value>
+  </data>
+  <data name="Diagnostics.Fix.Confirm" xml:space="preserve">
+    <value>Apply this fix? Goldstrap will change only the items below and save a backup first.</value>
+  </data>
+  <data name="Diagnostics.Fix.Inconclusive" xml:space="preserve">
+    <value>The fix was applied, but Goldstrap could not verify it. You can undo it if needed.</value>
+  </data>
+  <data name="Diagnostics.Fix.Verifying" xml:space="preserve">
+    <value>Checking the fix...</value>
+  </data>
+  <data name="Diagnostics.Fix.Verified" xml:space="preserve">
+    <value>Fix applied and verified.</value>
+  </data>
+  <data name="Diagnostics.Fix.FailedRolledBack" xml:space="preserve">
+    <value>The fix did not solve the problem, so it was undone automatically.</value>
+  </data>
+  <data name="Diagnostics.Fix.NoUndo" xml:space="preserve">
+    <value>There is no fix to undo.</value>
+  </data>
+  <data name="Diagnostics.Fix.UndoConfirm" xml:space="preserve">
+    <value>Undo the last fix and restore the old settings?</value>
+  </data>
+  <data name="Diagnostics.Fix.NothingConfirmed" xml:space="preserve">
+    <value>Run Culprit Finder first. Auto Fix needs a confirmed cause.</value>
+  </data>
+  <data name="Diagnostics.Fix.Status.Applied" xml:space="preserve">
+    <value>applied</value>
+  </data>
+  <data name="Diagnostics.Fix.Status.Verified" xml:space="preserve">
+    <value>verified</value>
+  </data>
+  <data name="Diagnostics.Fix.Status.Failed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="Diagnostics.Fix.Status.Reverted" xml:space="preserve">
+    <value>undone</value>
+  </data>
+  <data name="Diagnostics.Backup.Create" xml:space="preserve">
+    <value>Create backup now</value>
+  </data>
+  <data name="Diagnostics.Backup.Restore" xml:space="preserve">
+    <value>Restore selected backup</value>
+  </data>
+  <data name="Diagnostics.Backup.RestoreConfirm" xml:space="preserve">
+    <value>Restore this backup? Goldstrap will save your current configuration to a new backup first.</value>
+  </data>
+  <data name="Diagnostics.Backup.None" xml:space="preserve">
+    <value>No backups yet.</value>
+  </data>
+  <data name="Diagnostics.Backup.Valid" xml:space="preserve">
+    <value>Valid</value>
+  </data>
+  <data name="Diagnostics.Backup.Corrupt" xml:space="preserve">
+    <value>Damaged</value>
+  </data>
+  <data name="Diagnostics.Backup.LastWorking" xml:space="preserve">
+    <value>last known working</value>
+  </data>
+  <data name="Diagnostics.Backup.Reason.Manual" xml:space="preserve">
+    <value>manual</value>
+  </data>
+  <data name="Diagnostics.Backup.Reason.BeforeDiagnosis" xml:space="preserve">
+    <value>before diagnosis</value>
+  </data>
+  <data name="Diagnostics.Backup.Reason.BeforeFix" xml:space="preserve">
+    <value>before fix</value>
+  </data>
+  <data name="Diagnostics.Backup.Reason.BeforeRestore" xml:space="preserve">
+    <value>before restore</value>
+  </data>
+  <data name="Diagnostics.Backup.Reason.BeforeUndo" xml:space="preserve">
+    <value>before undo</value>
+  </data>
+  <data name="Diagnostics.Backup.Reason.AutoRollback" xml:space="preserve">
+    <value>auto rollback</value>
+  </data>
+  <data name="Diagnostics.Backup.Reason.Working" xml:space="preserve">
+    <value>working</value>
+  </data>
 </root>
+
+
+

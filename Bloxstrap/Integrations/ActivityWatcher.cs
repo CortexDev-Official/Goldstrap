@@ -3,7 +3,7 @@
     public class ActivityWatcher : IDisposable
     {
 
-        private const string GameMessageEntry                = "[FLog::Output] [BloxstrapRPC]";
+        private const string GameMessageEntry                = "[FLog::CreatorOutput] [BloxstrapRPC]";
         private const string GameJoiningEntry                = "[FLog::Output] ! Joining game";
 
         
@@ -54,6 +54,10 @@
 
         public volatile bool IsDisposed = false;
 
+        public PrivateServerData? PrivateServer { get; init; }
+
+        private bool _privateCodeUsed = false;
+
         public ActivityWatcher(string? logFile = null)
         {
             if (!String.IsNullOrEmpty(logFile))
@@ -81,7 +85,7 @@
 
                 if (String.IsNullOrEmpty(LogLocation))
                 {
-                    string logDirectory = Path.Combine(Paths.LocalAppData, "Roblox\\logs");
+                    string logDirectory = Paths.RobloxLogs;
 
                     if (!Directory.Exists(logDirectory))
                         return;
@@ -92,7 +96,7 @@
                     {
                         logFileInfo = new DirectoryInfo(logDirectory)
                             .GetFiles()
-                            .Where(x => x.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) && x.CreationTime <= DateTime.Now)
+                            .Where(x => x.Name.Contains("Player", StringComparison.OrdinalIgnoreCase) && !x.Name.Contains("CrashHandler", StringComparison.OrdinalIgnoreCase) && x.CreationTime <= DateTime.Now)
                             .OrderByDescending(x => x.CreationTime)
                             .FirstOrDefault();
 
@@ -243,7 +247,16 @@
                         string referral = loadTimeMatch.Groups[1].Value;
 
                         if (referral.Contains("RequestPrivateGame", StringComparison.OrdinalIgnoreCase) || referral.Contains("GameDetailPageJSHybridEvent", StringComparison.OrdinalIgnoreCase))
+                        {
                             Data.ServerType = ServerType.Private;
+
+                            if (!_privateCodeUsed && PrivateServer is not null && Data.PlaceId == PrivateServer.PlaceId)
+                            {
+                                Data.AccessCode = PrivateServer.AccessCode;
+                                Data.LinkCode = PrivateServer.LinkCode ?? string.Empty;
+                                _privateCodeUsed = true;
+                            }
+                        }
                     }
 
                     if (History.Any())

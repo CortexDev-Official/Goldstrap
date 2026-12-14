@@ -12,6 +12,8 @@
 #endif
 
 using Bloxstrap.AppData;
+using Bloxstrap.Distribution;
+using Bloxstrap.Diagnostics;
 using Bloxstrap.Integrations;
 using Bloxstrap.Models.APIs;
 using Bloxstrap.Models.APIs.RoValra;
@@ -47,6 +49,7 @@ namespace Bloxstrap
         private readonly FastZipEvents _fastZipEvents = new();
         private readonly CancellationTokenSource _cancelTokenSource = new();
 
+        private IDistribution Distribution = default!;
         private IAppData AppData = default!;
         private Dictionary<string, string> PackageDirectoryMap = null!;
         private LaunchMode _launchMode;
@@ -113,7 +116,7 @@ namespace Bloxstrap
                 e.ContinueRunning = !_cancelTokenSource.IsCancellationRequested;
             };
 
-            SetupAppData();
+            SetupData();
         }
 
         private static bool IsUnsafeArchiveEntry(string name)
@@ -129,9 +132,11 @@ namespace Bloxstrap
             return normalized.Split('/').Any(segment => segment == "..");
         }
 
-        private void SetupAppData()
+        private void SetupData()
         {
-            AppData = IsStudioLaunch ? new RobloxStudioData() : new RobloxPlayerData();
+            Distribution = App.Distribution;
+
+            AppData = IsStudioLaunch ? Distribution.RobloxStudioData : Distribution.RobloxPlayerData;
             Deployment.BinaryType = AppData.BinaryType;
         }
 
@@ -471,7 +476,10 @@ namespace Bloxstrap
 
                 try
                 {
-                    clientVersion = await Deployment.GetInfo(Deployment.Channel, behindProductionCheck);
+                    clientVersion = await Deployment.GetInfo(
+                        AppData.SupportsCustomDeployments ? Deployment.Channel : Deployment.DefaultChannel,
+                        behindProductionCheck
+                        );
                 }
                 catch (InvalidChannelException ex)
                 {
@@ -544,7 +552,7 @@ namespace Bloxstrap
             else
                 _latestVersionDirectory = Path.Combine(Paths.Versions, _latestVersionGuid);
 
-            string pkgManifestUrl = Deployment.GetLocation($"/{_latestVersionGuid}-rbxPkgManifest.txt");
+            string pkgManifestUrl = Deployment.GetLocation($"{AppData.CdnExtension}/{_latestVersionGuid}-rbxPkgManifest.txt");
             var pkgManifestData = await App.HttpClient.GetStringAsync(pkgManifestUrl);
 
             _versionPackageManifest = new(pkgManifestData);
@@ -558,7 +566,7 @@ namespace Bloxstrap
                 App.Logger.WriteLine(LOG_IDENT, $"isPlayer: {isPlayer}");
 
                 _launchMode = isPlayer ? LaunchMode.Player : LaunchMode.Studio;
-                SetupAppData(); 
+                SetupData(); 
             }
         }
 
@@ -822,7 +830,8 @@ namespace Bloxstrap
                     _launchCommandLine = "roblox://navigation/home"; 
             }
 
-            PlayLaunchSound();
+            if (DiagnosticTestSession.Current is null)
+                PlayLaunchSound();
 
             var startInfo = new ProcessStartInfo()
             {
@@ -844,13 +853,8 @@ namespace Bloxstrap
 
             string? logFileName = null;
 
-            string rbxDir = Path.Combine(Paths.LocalAppData, "Roblox");
-            if (!Directory.Exists(rbxDir))
-                Directory.CreateDirectory(rbxDir);
-
-            string rbxLogDir = Path.Combine(rbxDir, "logs");
-            if (!Directory.Exists(rbxLogDir))
-                Directory.CreateDirectory(rbxLogDir);
+            string rbxLogDir = Path.Combine(AppData.AppDataDirectory, "logs");
+            Directory.CreateDirectory(rbxLogDir);
 
             var logWatcher = new FileSystemWatcher()
             {
@@ -872,6 +876,8 @@ namespace Bloxstrap
 
             
             
+            if (DiagnosticTestSession.Current is null)
+            {
             foreach (var integration in App.Settings.Prop.CustomIntegrations)
             {
                 if (integration?.PreLaunch == true)
@@ -902,6 +908,7 @@ namespace Bloxstrap
                         Thread.Sleep(integration.Delay);
                 }
             }
+            }
 
             
             try
@@ -915,7 +922,13 @@ namespace Bloxstrap
                     Thread.Sleep(100);
 
                 _appPid = process.Id;
-                _appWindowHandle = process.MainWindowHandle;
+                _appWindowHandle = process.HasExited ? IntPtr.Zero : process.MainWindowHandle;
+
+                if (DiagnosticTestSession.Current is not null)
+                {
+                    DiagnosticTestSession.Current.OnRobloxStarted(_appPid);
+                    return;
+                }
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
@@ -994,7 +1007,8 @@ namespace Bloxstrap
                     ProcessId = _appPid,
                     LogFile = logFileName,
                     AutoclosePids = autoclosePids,
-                    Handle = _appWindowHandle.ToInt64()
+                    Handle = _appWindowHandle.ToInt64(),
+                    PrivateServer = _joinData?.PrivateServer
                 };
 
                 string watcherDataArg = Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(watcherData)));
@@ -1010,6 +1024,18 @@ namespace Bloxstrap
 
             
             Thread.Sleep(1000);
+
+            if (DiagnosticTestSession.Current is null)
+            {
+                try
+                {
+                    Task.Run(() => DiagnosticApp.CreateBackupService().MarkKnownGood()).Wait(TimeSpan.FromSeconds(8));
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.WriteException(LOG_IDENT, ex);
+                }
+            }
         }
 
         private bool ShouldRunAsAdmin()
@@ -1596,6 +1622,9 @@ namespace Bloxstrap
 
             Directory.CreateDirectory(Paths.Modifications);
 
+            DiagnosticTestSession? diagSession = DiagnosticTestSession.Current;
+            diagSession?.PrepareVersionDirectory(_latestVersionDirectory);
+
             
             
 
@@ -1679,6 +1708,24 @@ namespace Bloxstrap
                 if (relativeFile == "README.txt")
                 {
                     File.Delete(file);
+                    continue;
+                }
+
+                if (diagSession is not null && diagSession.IsFastFlagExcluded(relativeFile))
+                {
+                    modFolderFiles.Add(relativeFile);
+
+                    string flagsFile = Path.Combine(_latestVersionDirectory, relativeFile);
+                    Directory.CreateDirectory(Path.GetDirectoryName(flagsFile)!);
+                    Filesystem.AssertReadOnly(flagsFile);
+                    await File.WriteAllTextAsync(flagsFile, JsonSerializer.Serialize(diagSession.Config.FastFlags, new JsonSerializerOptions { WriteIndented = true }));
+                    Filesystem.AssertReadOnly(flagsFile);
+                    continue;
+                }
+
+                if (diagSession is not null && diagSession.IsModFileExcluded(relativeFile))
+                {
+                    App.Logger.WriteLine(LOG_IDENT, $"Diagnostic test: skipping mod file {relativeFile}");
                     continue;
                 }
 
@@ -1777,7 +1824,7 @@ namespace Bloxstrap
 
             
             
-            if (App.LaunchSettings.BackgroundUpdaterFlag.Active || !App.RobloxState.HasFileOnDiskChanged())
+            if (DiagnosticTestSession.Current is null && (App.LaunchSettings.BackgroundUpdaterFlag.Active || !App.RobloxState.HasFileOnDiskChanged()))
             {
                 App.RobloxState.Prop.ModManifest = modFolderFiles;
                 App.RobloxState.Save();
@@ -1804,8 +1851,8 @@ namespace Bloxstrap
 
             Directory.CreateDirectory(Paths.Downloads);
 
-            string packageUrl = Deployment.GetLocation($"/{_latestVersionGuid}-{package.Name}");
-            string robloxPackageLocation = Path.Combine(Paths.LocalAppData, "Roblox", "Downloads", package.Signature);
+            string packageUrl = Deployment.GetLocation($"{AppData.CdnExtension}/{_latestVersionGuid}-{package.Name}");
+            string robloxPackageLocation = Path.Combine(AppData.AppDataDirectory, "Downloads", package.Signature);
 
             if (File.Exists(package.DownloadPath))
             {

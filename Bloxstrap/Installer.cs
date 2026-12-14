@@ -340,8 +340,10 @@ namespace Bloxstrap
 
                 () =>
                 {
-                if (Paths.Roblox == Path.Combine(Paths.Base, "Roblox")) 
-                    Directory.Delete(Paths.Roblox, true);               
+                string rbxPath = Paths.Roblox;
+
+                if (rbxPath == Path.Combine(Paths.Base, "Roblox")) 
+                    Directory.Delete(rbxPath, true);               
                 }
             };
 
@@ -652,10 +654,10 @@ namespace Bloxstrap
 
             if (isAutoUpgrade)
             {
-#pragma warning disable CS0162 // Unreachable code detected
+#pragma warning disable CS0162 
                 if (OpenReleaseNotes)
                     Utilities.ShellExecute($"https://github.com/{App.ProjectRepository}/releases/tag/v{currentVer}");
-#pragma warning restore CS0162 // Unreachable code detected
+#pragma warning restore CS0162 
             }
             else
             {

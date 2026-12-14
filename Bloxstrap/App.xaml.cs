@@ -1,10 +1,10 @@
+using Bloxstrap.Distribution;
+using Microsoft.Win32;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Shell;
 using System.Windows.Threading;
-
-using Microsoft.Win32;
 
 namespace Bloxstrap
 {
@@ -78,6 +78,8 @@ namespace Bloxstrap
                 }
             )
         );
+
+        public static IDistribution Distribution => Distributions.Get();
 
         private static bool _showingExceptionDialog = false;
 
@@ -319,11 +321,22 @@ namespace Bloxstrap
                     Terminate();
                 }
 
+                try
+                {
+                    Diagnostics.DiagnosticRecovery.RecoverOnStartup(LaunchSettings.DiagnosticTestFlag.Data);
+                }
+                catch (Exception ex)
+                {
+                    Logger.WriteException(LOG_IDENT, ex);
+                }
+
                 Settings.Load();
                 State.Load();
                 RobloxState.Load();
                 FastFlags.Load();
                 GlobalSettings.Load();
+
+                Logger.WriteLine(LOG_IDENT, $"Distributor: {Settings.Prop.DistributorType}");
 
                 if (LaunchSettings.LaunchSoundFlag.Active)
                 {

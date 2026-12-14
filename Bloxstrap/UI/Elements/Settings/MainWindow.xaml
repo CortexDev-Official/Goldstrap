@@ -62,6 +62,7 @@
                     <ui:NavigationItem x:Name="gbs" Content="{x:Static resources:Strings.Common_GlobalSettings}" PageType="{x:Type pages:GlobalSettingsPage}" Icon="Settings20" Tag="gbseditor" IconForeground="{DynamicResource GoldLightBrush}"/>
                     <ui:NavigationItem Content="{x:Static resources:Strings.Menu_Appearance_Title}" PageType="{x:Type pages:AppearancePage}" Icon="PaintBrush24" Tag="appearance" IconForeground="{DynamicResource GoldLightBrush}" />
                     <ui:NavigationItem Content="{x:Static resources:Strings.Common_Shortcuts}" PageType="{x:Type pages:ShortcutsPage}" Icon="Apps28" Tag="shortcuts" IconForeground="{DynamicResource GoldLightBrush}" />
+                    <ui:NavigationItem Content="{x:Static resources:Strings.Menu_Diagnostics_Title}" PageType="{x:Type pages:DiagnosticsPage}" Icon="Bug16" Tag="diagnostics" IconForeground="{DynamicResource GoldLightBrush}" />
 
                     <ui:NavigationItem Content="{x:Static resources:Strings.Menu_FastFlagEditor_Title}" PageType="{x:Type pages:FastFlagEditorPage}" Tag="fastflageditor" Visibility="Collapsed" />
                 </ui:NavigationFluent.Items>

@@ -1,0 +1,66 @@
+<ui:UiPage x:Class="Bloxstrap.UI.Elements.Settings.Pages.DiagnosticsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:models="clr-namespace:Bloxstrap.UI.ViewModels.Settings"
+      xmlns:resources="clr-namespace:Bloxstrap.Resources"
+      mc:Ignorable="d"
+      d:DataContext="{d:DesignInstance Type=models:DiagnosticsViewModel}"
+      d:DesignHeight="700" d:DesignWidth="800"
+      Title="DiagnosticsPage"
+      Scrollable="True">
+
+    <StackPanel Margin="0,0,14,14" MaxWidth="620" HorizontalAlignment="Left">
+        <TextBlock Text="{x:Static resources:Strings.Diagnostics_Warning}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBlock Text="{Binding SuspectSummary}" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBlock Text="{Binding StatusText}" Margin="0,4,0,0" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+        <ProgressBar Height="4" Margin="0,8,0,0" Minimum="0" Maximum="100" Value="{Binding ProgressValue, Mode=OneWay}" />
+        <TextBlock Text="{Binding ProgressText}" Margin="0,2,0,0" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+        <TextBlock Text="{x:Static resources:Strings.Diagnostics_Section_Explainer}" FontSize="18" FontWeight="Medium" Margin="0,14,0,4" />
+        <ui:Button Content="{x:Static resources:Strings.Diagnostics_Explainer_Analyze}" Command="{Binding AnalyzeCrashCommand}" />
+        <TextBlock Text="{Binding CrashTitle}" Margin="0,8,0,0" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding CrashKnownText}" Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBlock Text="{Binding CrashExplanationText}" Margin="0,4,0,0" FontSize="13" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding CrashDetailsText}" Margin="0,4,0,0" FontSize="13" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding CrashSourceText}" Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBox Text="{Binding CrashEvidenceText, Mode=OneWay}" Margin="0,4,0,0" MaxHeight="84" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11" />
+
+        <TextBlock Text="{x:Static resources:Strings.Diagnostics_Section_CulpritFinder}" FontSize="18" FontWeight="Medium" Margin="0,14,0,4" />
+        <TextBlock Text="{x:Static resources:Strings.Diagnostics_Culprit_Intro}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <ui:Button Content="{x:Static resources:Strings.Diagnostics_Culprit_Start}" Command="{Binding StartDiagnosisCommand}" Appearance="Primary" />
+            <ui:Button Margin="8,0,0,0" Content="{x:Static resources:Strings.Diagnostics_Culprit_Cancel}" Command="{Binding CancelCommand}" />
+        </StackPanel>
+        <TextBlock Text="{Binding DiagnosisSummary}" Margin="0,8,0,0" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding DiagnosisDetailsText}" Margin="0,2,0,0" FontSize="13" TextWrapping="Wrap" />
+
+        <TextBlock Text="{x:Static resources:Strings.Diagnostics_Section_AutoFix}" FontSize="18" FontWeight="Medium" Margin="0,14,0,4" />
+        <TextBlock Text="{Binding FixSummary}" FontSize="13" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding FixChangesText}" Margin="0,2,0,0" FontSize="13" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <ui:Button Content="{x:Static resources:Strings.Diagnostics_Fix_Apply}" Command="{Binding ApplyFixCommand}" IsEnabled="{Binding CanApplyFix}" Appearance="Primary" />
+            <ui:Button Margin="8,0,0,0" Content="{x:Static resources:Strings.Diagnostics_Fix_Undo}" Command="{Binding UndoFixCommand}" IsEnabled="{Binding CanUndo}" />
+        </StackPanel>
+        <TextBlock Text="{Binding FixStatusText}" Margin="0,6,0,0" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+        <TextBlock Text="{x:Static resources:Strings.Diagnostics_Section_Backups}" FontSize="18" FontWeight="Medium" Margin="0,14,0,4" />
+        <StackPanel Orientation="Horizontal">
+            <ui:Button Content="{x:Static resources:Strings.Diagnostics_Backup_Create}" Command="{Binding CreateBackupCommand}" />
+            <ui:Button Margin="8,0,0,0" Content="{x:Static resources:Strings.Diagnostics_Backup_Restore}" Command="{Binding RestoreCommand}" IsEnabled="{Binding CanRestore}" />
+        </StackPanel>
+        <ListBox Margin="0,8,0,0" MaxHeight="150" ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup, Mode=TwoWay}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ValidityText}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </StackPanel>
+</ui:UiPage>
